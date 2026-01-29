@@ -1,0 +1,78 @@
+-- ProductReturn table to store return requests
+CREATE TABLE ProductReturn (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    status TEXT NOT NULL,
+    requested_at INTEGER NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES EcommerceOrder(id) ON DELETE CASCADE
+);
+
+-- Insert a new return request
+insertReturn:
+INSERT INTO ProductReturn(order_id, reason, status, requested_at)
+VALUES (?, ?, ?, ?);
+
+-- Insert a return with specific ID (for seeding)
+insertReturnWithId:
+INSERT INTO ProductReturn(id, order_id, reason, status, requested_at)
+VALUES (?, ?, ?, ?, ?);
+
+-- Get all returns
+selectAllReturns:
+SELECT * FROM ProductReturn
+ORDER BY requested_at DESC;
+
+-- Get a return by ID
+selectReturnById:
+SELECT * FROM ProductReturn
+WHERE id = ?;
+
+-- Get returns by order ID
+selectReturnsByOrderId:
+SELECT * FROM ProductReturn
+WHERE order_id = ?;
+
+-- Get return with order info
+selectReturnWithOrder:
+SELECT
+    ProductReturn.*,
+    EcommerceOrder.order_number,
+    EcommerceOrder.status AS order_status,
+    EcommerceOrder.customer_id
+FROM ProductReturn
+INNER JOIN EcommerceOrder ON ProductReturn.order_id = EcommerceOrder.id
+WHERE ProductReturn.id = ?;
+
+-- Get returns by customer (through order)
+selectReturnsByCustomerId:
+SELECT ProductReturn.*
+FROM ProductReturn
+INNER JOIN EcommerceOrder ON ProductReturn.order_id = EcommerceOrder.id
+WHERE EcommerceOrder.customer_id = ?
+ORDER BY ProductReturn.requested_at DESC;
+
+-- Update return status
+updateReturnStatus:
+UPDATE ProductReturn
+SET status = ?
+WHERE id = ?;
+
+-- Delete a return
+deleteReturn:
+DELETE FROM ProductReturn
+WHERE id = ?;
+
+-- Check if return exists for order
+returnExistsForOrder:
+SELECT COUNT(*) > 0 FROM ProductReturn
+WHERE order_id = ?;
+
+-- Count returns by status
+countReturnsByStatus:
+SELECT COUNT(*) FROM ProductReturn
+WHERE status = ?;
+
+-- Delete all returns
+deleteAllReturns:
+DELETE FROM ProductReturn;

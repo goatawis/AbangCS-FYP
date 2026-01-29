@@ -1,0 +1,79 @@
+-- Voucher table to store discount vouchers
+CREATE TABLE Voucher (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    discount_percent INTEGER NOT NULL,
+    min_spend REAL NOT NULL DEFAULT 0,
+    expiry_date INTEGER NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1
+);
+
+-- Insert a new voucher
+insertVoucher:
+INSERT INTO Voucher(code, discount_percent, min_spend, expiry_date, is_active)
+VALUES (?, ?, ?, ?, ?);
+
+-- Insert a voucher with specific ID (for seeding)
+insertVoucherWithId:
+INSERT INTO Voucher(id, code, discount_percent, min_spend, expiry_date, is_active)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- Get all vouchers
+selectAllVouchers:
+SELECT * FROM Voucher
+ORDER BY expiry_date DESC;
+
+-- Get a voucher by ID
+selectVoucherById:
+SELECT * FROM Voucher
+WHERE id = ?;
+
+-- Get a voucher by code
+selectVoucherByCode:
+SELECT * FROM Voucher
+WHERE code = ? COLLATE NOCASE;
+
+-- Get active vouchers
+selectActiveVouchers:
+SELECT * FROM Voucher
+WHERE is_active = 1 AND expiry_date > ?
+ORDER BY expiry_date ASC;
+
+-- Validate voucher (active, not expired, meets min spend)
+validateVoucher:
+SELECT * FROM Voucher
+WHERE code = ? COLLATE NOCASE
+AND is_active = 1
+AND expiry_date > ?;
+
+-- Update voucher
+updateVoucher:
+UPDATE Voucher
+SET discount_percent = ?, min_spend = ?, expiry_date = ?, is_active = ?
+WHERE id = ?;
+
+-- Deactivate voucher
+deactivateVoucher:
+UPDATE Voucher
+SET is_active = 0
+WHERE id = ?;
+
+-- Activate voucher
+activateVoucher:
+UPDATE Voucher
+SET is_active = 1
+WHERE id = ?;
+
+-- Delete a voucher
+deleteVoucher:
+DELETE FROM Voucher
+WHERE id = ?;
+
+-- Count active vouchers
+countActiveVouchers:
+SELECT COUNT(*) FROM Voucher
+WHERE is_active = 1 AND expiry_date > ?;
+
+-- Delete all vouchers
+deleteAllVouchers:
+DELETE FROM Voucher;

@@ -1,0 +1,22 @@
+CREATE TABLE Complaint (
+    id TEXT NOT NULL PRIMARY KEY,
+    customerName TEXT NOT NULL,
+    contactNumber TEXT NOT NULL,
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    priority TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+);
+
+selectAll:
+SELECT * FROM Complaint ORDER BY createdAt DESC;
+
+selectById:
+SELECT * FROM Complaint WHERE id = ?;
+
+insert:
+INSERT INTO Complaint (id, customerName, contactNumber, description, category, priority, createdAt)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+deleteAll:
+DELETE FROM Complaint;

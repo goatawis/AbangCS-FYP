@@ -1,0 +1,94 @@
+-- EcommerceOrder table to store customer orders
+CREATE TABLE EcommerceOrder (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    shipping_address_id INTEGER,
+    order_number TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL,
+    total_amount REAL NOT NULL,
+    order_date INTEGER NOT NULL,
+    tracking_number TEXT,
+    FOREIGN KEY (customer_id) REFERENCES EcommerceCustomer(id) ON DELETE CASCADE,
+    FOREIGN KEY (shipping_address_id) REFERENCES CustomerAddress(id) ON DELETE SET NULL
+);
+
+-- Insert a new order
+insertOrder:
+INSERT INTO EcommerceOrder(customer_id, shipping_address_id, order_number, status, total_amount, order_date, tracking_number)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+-- Insert an order with specific ID (for seeding)
+insertOrderWithId:
+INSERT INTO EcommerceOrder(id, customer_id, shipping_address_id, order_number, status, total_amount, order_date, tracking_number)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Get all orders
+selectAllOrders:
+SELECT * FROM EcommerceOrder
+ORDER BY order_date DESC;
+
+-- Get an order by ID
+selectOrderById:
+SELECT * FROM EcommerceOrder
+WHERE id = ?;
+
+-- Get an order by order number
+selectOrderByOrderNumber:
+SELECT * FROM EcommerceOrder
+WHERE order_number = ?;
+
+-- Get orders by customer ID
+selectOrdersByCustomerId:
+SELECT * FROM EcommerceOrder
+WHERE customer_id = ?
+ORDER BY order_date DESC;
+
+-- Get order by order number and customer ID (security check)
+selectOrderByNumberAndCustomerId:
+SELECT * FROM EcommerceOrder
+WHERE order_number = ? AND customer_id = ?;
+
+-- Get order with customer info
+selectOrderWithCustomer:
+SELECT EcommerceOrder.*, EcommerceCustomer.full_name AS customer_name, EcommerceCustomer.email AS customer_email
+FROM EcommerceOrder
+INNER JOIN EcommerceCustomer ON EcommerceOrder.customer_id = EcommerceCustomer.id
+WHERE EcommerceOrder.id = ?;
+
+-- Update order status
+updateOrderStatus:
+UPDATE EcommerceOrder
+SET status = ?
+WHERE id = ?;
+
+-- Update order tracking number
+updateOrderTracking:
+UPDATE EcommerceOrder
+SET tracking_number = ?
+WHERE id = ?;
+
+-- Update order shipping address
+updateOrderShippingAddress:
+UPDATE EcommerceOrder
+SET shipping_address_id = ?
+WHERE id = ?;
+
+-- Delete an order
+deleteOrder:
+DELETE FROM EcommerceOrder
+WHERE id = ?;
+
+-- Count orders by customer
+countOrdersByCustomerId:
+SELECT COUNT(*) FROM EcommerceOrder
+WHERE customer_id = ?;
+
+-- Get orders by status
+selectOrdersByStatus:
+SELECT * FROM EcommerceOrder
+WHERE status = ?
+ORDER BY order_date DESC;
+
+-- Delete all orders
+deleteAllOrders:
+DELETE FROM EcommerceOrder;

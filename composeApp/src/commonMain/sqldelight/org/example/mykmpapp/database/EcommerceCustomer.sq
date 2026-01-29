@@ -1,0 +1,57 @@
+-- EcommerceCustomer table to store e-commerce customer information
+CREATE TABLE EcommerceCustomer (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    phone_number TEXT,
+    created_at INTEGER NOT NULL
+);
+
+-- Insert a new customer
+insertCustomer:
+INSERT INTO EcommerceCustomer(full_name, email, phone_number, created_at)
+VALUES (?, ?, ?, ?);
+
+-- Insert a customer with specific ID (for seeding)
+insertCustomerWithId:
+INSERT INTO EcommerceCustomer(id, full_name, email, phone_number, created_at)
+VALUES (?, ?, ?, ?, ?);
+
+-- Get all customers
+selectAllCustomers:
+SELECT * FROM EcommerceCustomer
+ORDER BY full_name ASC;
+
+-- Get a customer by ID
+selectCustomerById:
+SELECT * FROM EcommerceCustomer
+WHERE id = ?;
+
+-- Get a customer by email
+selectCustomerByEmail:
+SELECT * FROM EcommerceCustomer
+WHERE email = ? COLLATE NOCASE;
+
+-- Update customer information
+updateCustomer:
+UPDATE EcommerceCustomer
+SET full_name = ?, phone_number = ?
+WHERE id = ?;
+
+-- Delete a customer
+deleteCustomer:
+DELETE FROM EcommerceCustomer
+WHERE id = ?;
+
+-- Check if customer exists by email
+customerExistsByEmail:
+SELECT COUNT(*) > 0 FROM EcommerceCustomer
+WHERE email = ? COLLATE NOCASE;
+
+-- Count all customers
+countCustomers:
+SELECT COUNT(*) FROM EcommerceCustomer;
+
+-- Delete all customers
+deleteAllCustomers:
+DELETE FROM EcommerceCustomer;

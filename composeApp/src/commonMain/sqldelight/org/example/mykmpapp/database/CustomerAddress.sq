@@ -1,0 +1,62 @@
+-- CustomerAddress table to store customer shipping/billing addresses
+CREATE TABLE CustomerAddress (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    address_line_1 TEXT NOT NULL,
+    city TEXT NOT NULL,
+    zip_code TEXT NOT NULL,
+    address_type TEXT NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES EcommerceCustomer(id) ON DELETE CASCADE
+);
+
+-- Insert a new address
+insertAddress:
+INSERT INTO CustomerAddress(customer_id, address_line_1, city, zip_code, address_type)
+VALUES (?, ?, ?, ?, ?);
+
+-- Insert an address with specific ID (for seeding)
+insertAddressWithId:
+INSERT INTO CustomerAddress(id, customer_id, address_line_1, city, zip_code, address_type)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- Get all addresses for a customer
+selectAddressesByCustomerId:
+SELECT * FROM CustomerAddress
+WHERE customer_id = ?;
+
+-- Get an address by ID
+selectAddressById:
+SELECT * FROM CustomerAddress
+WHERE id = ?;
+
+-- Get shipping address for a customer
+selectShippingAddressByCustomerId:
+SELECT * FROM CustomerAddress
+WHERE customer_id = ? AND address_type = 'SHIPPING'
+LIMIT 1;
+
+-- Get billing address for a customer
+selectBillingAddressByCustomerId:
+SELECT * FROM CustomerAddress
+WHERE customer_id = ? AND address_type = 'BILLING'
+LIMIT 1;
+
+-- Update an address
+updateAddress:
+UPDATE CustomerAddress
+SET address_line_1 = ?, city = ?, zip_code = ?
+WHERE id = ?;
+
+-- Delete an address
+deleteAddress:
+DELETE FROM CustomerAddress
+WHERE id = ?;
+
+-- Delete all addresses for a customer
+deleteAddressesByCustomerId:
+DELETE FROM CustomerAddress
+WHERE customer_id = ?;
+
+-- Delete all addresses
+deleteAllAddresses:
+DELETE FROM CustomerAddress;

@@ -1,0 +1,50 @@
+-- ProductCategory table to store product categories
+CREATE TABLE ProductCategory (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE
+);
+
+-- Insert a new category
+insertCategory:
+INSERT INTO ProductCategory(name, slug)
+VALUES (?, ?);
+
+-- Insert a category with specific ID (for seeding)
+insertCategoryWithId:
+INSERT INTO ProductCategory(id, name, slug)
+VALUES (?, ?, ?);
+
+-- Get all categories
+selectAllCategories:
+SELECT * FROM ProductCategory
+ORDER BY name ASC;
+
+-- Get a category by ID
+selectCategoryById:
+SELECT * FROM ProductCategory
+WHERE id = ?;
+
+-- Get a category by slug
+selectCategoryBySlug:
+SELECT * FROM ProductCategory
+WHERE slug = ?;
+
+-- Update a category
+updateCategory:
+UPDATE ProductCategory
+SET name = ?, slug = ?
+WHERE id = ?;
+
+-- Delete a category
+deleteCategory:
+DELETE FROM ProductCategory
+WHERE id = ?;
+
+-- Count all categories
+countCategories:
+SELECT COUNT(*) FROM ProductCategory;
+
+-- Delete all categories
+deleteAllCategories:
+DELETE FROM ProductCategory;

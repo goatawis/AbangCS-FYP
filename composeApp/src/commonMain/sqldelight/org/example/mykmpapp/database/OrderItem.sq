@@ -1,0 +1,68 @@
+-- OrderItem table to store order line items
+CREATE TABLE OrderItem (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    variant_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    unit_price REAL NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES EcommerceOrder(id) ON DELETE CASCADE,
+    FOREIGN KEY (variant_id) REFERENCES ProductVariant(id) ON DELETE CASCADE
+);
+
+-- Insert a new order item
+insertOrderItem:
+INSERT INTO OrderItem(order_id, variant_id, quantity, unit_price)
+VALUES (?, ?, ?, ?);
+
+-- Insert an order item with specific ID (for seeding)
+insertOrderItemWithId:
+INSERT INTO OrderItem(id, order_id, variant_id, quantity, unit_price)
+VALUES (?, ?, ?, ?, ?);
+
+-- Get all order items for an order
+selectOrderItemsByOrderId:
+SELECT * FROM OrderItem
+WHERE order_id = ?;
+
+-- Get an order item by ID
+selectOrderItemById:
+SELECT * FROM OrderItem
+WHERE id = ?;
+
+-- Get order items with product details
+selectOrderItemsWithDetails:
+SELECT
+    OrderItem.*,
+    Product.name AS product_name,
+    ProductVariant.color,
+    ProductVariant.size,
+    ProductVariant.sku
+FROM OrderItem
+INNER JOIN ProductVariant ON OrderItem.variant_id = ProductVariant.id
+INNER JOIN Product ON ProductVariant.product_id = Product.id
+WHERE OrderItem.order_id = ?;
+
+-- Update order item quantity
+updateOrderItemQuantity:
+UPDATE OrderItem
+SET quantity = ?
+WHERE id = ?;
+
+-- Delete an order item
+deleteOrderItem:
+DELETE FROM OrderItem
+WHERE id = ?;
+
+-- Delete all items for an order
+deleteOrderItemsByOrderId:
+DELETE FROM OrderItem
+WHERE order_id = ?;
+
+-- Calculate order total
+calculateOrderTotal:
+SELECT SUM(quantity * unit_price) FROM OrderItem
+WHERE order_id = ?;
+
+-- Delete all order items
+deleteAllOrderItems:
+DELETE FROM OrderItem;

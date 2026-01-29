@@ -1,0 +1,85 @@
+-- Message table to store chat messages
+CREATE TABLE Message (
+    id TEXT NOT NULL PRIMARY KEY,
+    conversation_id TEXT NOT NULL,
+    content TEXT NOT NULL,
+    timestamp INTEGER NOT NULL,
+    author_id TEXT NOT NULL,
+    is_from_user INTEGER NOT NULL,
+    is_error INTEGER NOT NULL DEFAULT 0,
+    is_typing INTEGER NOT NULL DEFAULT 0,
+    attachment_file_name TEXT,
+    attachment_file_size INTEGER,
+    attachment_mime_type TEXT,
+    attachment_file_path TEXT,
+    FOREIGN KEY (conversation_id) REFERENCES Conversation(id) ON DELETE CASCADE
+);
+
+-- Insert a new message
+insertMessage:
+INSERT INTO Message(
+    id, conversation_id, content, timestamp, author_id, is_from_user, 
+    is_error, is_typing, attachment_file_name, attachment_file_size, 
+    attachment_mime_type, attachment_file_path
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Get all messages for a conversation
+selectMessagesByConversationId:
+SELECT * FROM Message
+WHERE conversation_id = ?
+ORDER BY timestamp ASC;
+
+-- Get a specific message by ID
+selectMessageById:
+SELECT * FROM Message
+WHERE id = ?;
+
+-- Update message content
+updateMessageContent:
+UPDATE Message
+SET content = ?
+WHERE id = ?;
+
+-- Delete a message
+deleteMessage:
+DELETE FROM Message
+WHERE id = ?;
+
+-- Delete all messages for a conversation
+deleteMessagesByConversationId:
+DELETE FROM Message
+WHERE conversation_id = ?;
+
+-- Get the last message in a conversation
+selectLastMessageByConversationId:
+SELECT * FROM Message
+WHERE conversation_id = ?
+ORDER BY timestamp DESC
+LIMIT 1;
+
+-- Count messages in a conversation
+countMessagesByConversationId:
+SELECT COUNT(*) FROM Message
+WHERE conversation_id = ?;
+
+-- Remove typing indicators for a conversation
+removeTypingIndicators:
+DELETE FROM Message
+WHERE conversation_id = ? AND is_typing = 1;
+
+-- Get the last N messages in a conversation (excluding typing indicators)
+selectLastNMessagesByConversationId:
+SELECT * FROM Message
+WHERE conversation_id = ? AND is_typing = 0
+ORDER BY timestamp DESC
+LIMIT ?;
+
+-- Delete all messages
+deleteAllMessages:
+DELETE FROM Message;
+
+-- Get all attachment file paths
+selectAllAttachmentPaths:
+SELECT attachment_file_path FROM Message
+WHERE attachment_file_path IS NOT NULL;

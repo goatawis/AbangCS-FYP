@@ -1,0 +1,75 @@
+-- Store table for physical store locations
+CREATE TABLE Store (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    address_line_1 TEXT NOT NULL,
+    city TEXT NOT NULL,
+    state TEXT NOT NULL,
+    zip_code TEXT NOT NULL,
+    phone_number TEXT NOT NULL,
+    operating_hours TEXT NOT NULL,
+    manager TEXT NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL
+);
+
+-- Get all stores
+selectAll:
+SELECT * FROM Store;
+
+-- Get store by ID
+selectById:
+SELECT * FROM Store WHERE id = ?;
+
+-- Get store by name (case-insensitive partial match)
+selectByName:
+SELECT * FROM Store WHERE name LIKE '%' || ? || '%' COLLATE NOCASE;
+
+-- Get store by city
+selectByCity:
+SELECT * FROM Store WHERE city LIKE '%' || ? || '%' COLLATE NOCASE;
+
+-- Get store by state
+selectByState:
+SELECT * FROM Store WHERE state LIKE '%' || ? || '%' COLLATE NOCASE;
+
+-- Get all stores with coordinates for distance calculation
+selectAllWithCoordinates:
+SELECT id, name, address_line_1, city, state, zip_code, phone_number, operating_hours, manager, latitude, longitude FROM Store;
+
+-- Insert a new store
+insert:
+INSERT INTO Store (name, address_line_1, city, state, zip_code, phone_number, operating_hours, manager, latitude, longitude)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Insert a store with specific ID (for seeding)
+insertWithId:
+INSERT INTO Store (id, name, address_line_1, city, state, zip_code, phone_number, operating_hours, manager, latitude, longitude)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Update store
+update:
+UPDATE Store SET
+    name = ?,
+    address_line_1 = ?,
+    city = ?,
+    state = ?,
+    zip_code = ?,
+    phone_number = ?,
+    operating_hours = ?,
+    manager = ?,
+    latitude = ?,
+    longitude = ?
+WHERE id = ?;
+
+-- Delete store
+delete:
+DELETE FROM Store WHERE id = ?;
+
+-- Count all stores
+countAll:
+SELECT COUNT(*) FROM Store;
+
+-- Delete all stores
+deleteAllStores:
+DELETE FROM Store;

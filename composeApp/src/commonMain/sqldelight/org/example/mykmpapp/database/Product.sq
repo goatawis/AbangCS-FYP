@@ -1,0 +1,68 @@
+-- Product table to store product information
+CREATE TABLE Product (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    category_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    base_price REAL NOT NULL,
+    rating REAL,
+    FOREIGN KEY (category_id) REFERENCES ProductCategory(id) ON DELETE CASCADE
+);
+
+-- Insert a new product
+insertProduct:
+INSERT INTO Product(category_id, name, description, base_price, rating)
+VALUES (?, ?, ?, ?, ?);
+
+-- Insert a product with specific ID (for seeding)
+insertProductWithId:
+INSERT INTO Product(id, category_id, name, description, base_price, rating)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- Get all products
+selectAllProducts:
+SELECT * FROM Product
+ORDER BY name ASC;
+
+-- Get a product by ID
+selectProductById:
+SELECT * FROM Product
+WHERE id = ?;
+
+-- Get products by category ID
+selectProductsByCategoryId:
+SELECT * FROM Product
+WHERE category_id = ?
+ORDER BY name ASC;
+
+-- Search products by name
+searchProductsByName:
+SELECT * FROM Product
+WHERE name LIKE '%' || ? || '%'
+ORDER BY name ASC;
+
+-- Get product with category info
+selectProductWithCategory:
+SELECT Product.*, ProductCategory.name AS category_name
+FROM Product
+INNER JOIN ProductCategory ON Product.category_id = ProductCategory.id
+WHERE Product.id = ?;
+
+-- Update a product
+updateProduct:
+UPDATE Product
+SET category_id = ?, name = ?, description = ?, base_price = ?, rating = ?
+WHERE id = ?;
+
+-- Delete a product
+deleteProduct:
+DELETE FROM Product
+WHERE id = ?;
+
+-- Count all products
+countProducts:
+SELECT COUNT(*) FROM Product;
+
+-- Delete all products
+deleteAllProducts:
+DELETE FROM Product;

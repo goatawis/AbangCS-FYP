@@ -1,0 +1,57 @@
+-- Conversation table to store chat conversations
+CREATE TABLE Conversation (
+    id TEXT NOT NULL PRIMARY KEY,
+    title TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    is_archived INTEGER NOT NULL DEFAULT 0,
+    persona_type TEXT
+);
+
+-- Insert a new conversation
+insertConversation:
+INSERT INTO Conversation(id, title, created_at, updated_at, is_archived, persona_type)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- Get all conversations ordered by most recent
+selectAllConversations:
+SELECT * FROM Conversation
+WHERE is_archived = 0
+ORDER BY updated_at DESC;
+
+-- Get a specific conversation by ID
+selectConversationById:
+SELECT * FROM Conversation
+WHERE id = ?;
+
+-- Update conversation title
+updateConversationTitle:
+UPDATE Conversation
+SET title = ?, updated_at = ?
+WHERE id = ?;
+
+-- Update conversation timestamp
+updateConversationTimestamp:
+UPDATE Conversation
+SET updated_at = ?
+WHERE id = ?;
+
+-- Archive a conversation (soft delete)
+archiveConversation:
+UPDATE Conversation
+SET is_archived = 1, updated_at = ?
+WHERE id = ?;
+
+-- Delete a conversation permanently
+deleteConversation:
+DELETE FROM Conversation
+WHERE id = ?;
+
+-- Count total conversations
+countConversations:
+SELECT COUNT(*) FROM Conversation
+WHERE is_archived = 0;
+
+-- Delete all conversations
+deleteAllConversations:
+DELETE FROM Conversation;

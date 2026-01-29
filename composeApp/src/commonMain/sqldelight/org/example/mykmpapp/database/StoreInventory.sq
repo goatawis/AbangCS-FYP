@@ -1,0 +1,139 @@
+-- Store inventory table to track product variant quantities at each store
+CREATE TABLE StoreInventory (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    store_id INTEGER NOT NULL,
+    variant_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    FOREIGN KEY (store_id) REFERENCES Store(id) ON DELETE CASCADE,
+    FOREIGN KEY (variant_id) REFERENCES ProductVariant(id) ON DELETE CASCADE
+);
+
+-- Create index for faster lookups
+CREATE INDEX idx_store_inventory_store ON StoreInventory(store_id);
+CREATE INDEX idx_store_inventory_variant ON StoreInventory(variant_id);
+CREATE UNIQUE INDEX idx_store_inventory_unique ON StoreInventory(store_id, variant_id);
+
+-- Get all inventory records
+selectAll:
+SELECT * FROM StoreInventory;
+
+-- Get inventory by ID
+selectById:
+SELECT * FROM StoreInventory WHERE id = ?;
+
+-- Get all inventory for a specific store
+selectByStoreId:
+SELECT * FROM StoreInventory WHERE store_id = ?;
+
+-- Get all inventory for a specific variant
+selectByVariantId:
+SELECT * FROM StoreInventory WHERE variant_id = ?;
+
+-- Get inventory for a specific store and variant
+selectByStoreAndVariant:
+SELECT * FROM StoreInventory WHERE store_id = ? AND variant_id = ?;
+
+-- Get inventory with store details for a variant
+selectInventoryWithStoreForVariant:
+SELECT
+    si.id,
+    si.store_id,
+    si.variant_id,
+    si.quantity,
+    si.updated_at,
+    s.name AS store_name,
+    s.address_line_1,
+    s.city,
+    s.state,
+    s.zip_code,
+    s.phone_number,
+    s.operating_hours,
+    s.latitude,
+    s.longitude
+FROM StoreInventory si
+INNER JOIN Store s ON si.store_id = s.id
+WHERE si.variant_id = ? AND si.quantity > 0;
+
+-- Get inventory with product details for a store
+selectInventoryWithProductForStore:
+SELECT
+    si.id,
+    si.store_id,
+    si.variant_id,
+    si.quantity,
+    si.updated_at,
+    pv.sku,
+    pv.size,
+    pv.color,
+    p.base_price AS price,
+    p.name AS product_name,
+    p.description AS product_description
+FROM StoreInventory si
+INNER JOIN ProductVariant pv ON si.variant_id = pv.id
+INNER JOIN Product p ON pv.product_id = p.id
+WHERE si.store_id = ? AND si.quantity > 0;
+
+-- Check if a product is available at a specific store (by product name and store name)
+checkProductAvailabilityAtStore:
+SELECT
+    si.quantity,
+    s.name AS store_name,
+    s.address_line_1,
+    s.city,
+    s.phone_number,
+    s.operating_hours,
+    p.name AS product_name,
+    pv.size,
+    pv.color,
+    p.base_price AS price
+FROM StoreInventory si
+INNER JOIN Store s ON si.store_id = s.id
+INNER JOIN ProductVariant pv ON si.variant_id = pv.id
+INNER JOIN Product p ON pv.product_id = p.id
+WHERE p.name LIKE '%' || ? || '%' COLLATE NOCASE
+AND s.name LIKE '%' || ? || '%' COLLATE NOCASE
+AND si.quantity > 0;
+
+-- Insert inventory record
+insert:
+INSERT INTO StoreInventory (store_id, variant_id, quantity, updated_at)
+VALUES (?, ?, ?, ?);
+
+-- Insert with specific ID (for seeding)
+insertWithId:
+INSERT INTO StoreInventory (id, store_id, variant_id, quantity, updated_at)
+VALUES (?, ?, ?, ?, ?);
+
+-- Update inventory quantity
+updateQuantity:
+UPDATE StoreInventory SET quantity = ?, updated_at = ? WHERE id = ?;
+
+-- Update or insert inventory (upsert)
+upsert:
+INSERT OR REPLACE INTO StoreInventory (store_id, variant_id, quantity, updated_at)
+VALUES (?, ?, ?, ?);
+
+-- Delete inventory record
+delete:
+DELETE FROM StoreInventory WHERE id = ?;
+
+-- Delete all inventory for a store
+deleteByStoreId:
+DELETE FROM StoreInventory WHERE store_id = ?;
+
+-- Delete all inventory for a variant
+deleteByVariantId:
+DELETE FROM StoreInventory WHERE variant_id = ?;
+
+-- Count all inventory records
+countAll:
+SELECT COUNT(*) FROM StoreInventory;
+
+-- Count inventory records for a store
+countByStoreId:
+SELECT COUNT(*) FROM StoreInventory WHERE store_id = ?;
+
+-- Delete all inventory records
+deleteAllStoreInventory:
+DELETE FROM StoreInventory;

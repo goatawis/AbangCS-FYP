@@ -1,0 +1,109 @@
+-- ProductVariant table to store product variants (SKU-level)
+CREATE TABLE ProductVariant (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    sku TEXT NOT NULL UNIQUE,
+    color TEXT,
+    size TEXT,
+    stock_quantity INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (product_id) REFERENCES Product(id) ON DELETE CASCADE
+);
+
+-- Insert a new variant
+insertVariant:
+INSERT INTO ProductVariant(product_id, sku, color, size, stock_quantity)
+VALUES (?, ?, ?, ?, ?);
+
+-- Insert a variant with specific ID (for seeding)
+insertVariantWithId:
+INSERT INTO ProductVariant(id, product_id, sku, color, size, stock_quantity)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- Get all variants
+selectAllVariants:
+SELECT * FROM ProductVariant;
+
+-- Get a variant by ID
+selectVariantById:
+SELECT * FROM ProductVariant
+WHERE id = ?;
+
+-- Get a variant by SKU
+selectVariantBySku:
+SELECT * FROM ProductVariant
+WHERE sku = ?;
+
+-- Get variants by product ID
+selectVariantsByProductId:
+SELECT * FROM ProductVariant
+WHERE product_id = ?;
+
+-- Get variant by product, color, and size
+selectVariantByProductColorSize:
+SELECT * FROM ProductVariant
+WHERE product_id = ? AND color = ? COLLATE NOCASE AND size = ? COLLATE NOCASE;
+
+-- Get variant with product info
+selectVariantWithProduct:
+SELECT ProductVariant.*, Product.name AS product_name, Product.base_price
+FROM ProductVariant
+INNER JOIN Product ON ProductVariant.product_id = Product.id
+WHERE ProductVariant.id = ?;
+
+-- Search variants by product name only
+searchVariantsByName:
+SELECT ProductVariant.*, Product.name AS product_name, Product.base_price
+FROM ProductVariant
+INNER JOIN Product ON ProductVariant.product_id = Product.id
+WHERE Product.name LIKE '%' || ? || '%';
+
+-- Search variants by product name and color
+searchVariantsByNameAndColor:
+SELECT ProductVariant.*, Product.name AS product_name, Product.base_price
+FROM ProductVariant
+INNER JOIN Product ON ProductVariant.product_id = Product.id
+WHERE Product.name LIKE '%' || ? || '%'
+AND ProductVariant.color = ? COLLATE NOCASE;
+
+-- Search variants by product name and size
+searchVariantsByNameAndSize:
+SELECT ProductVariant.*, Product.name AS product_name, Product.base_price
+FROM ProductVariant
+INNER JOIN Product ON ProductVariant.product_id = Product.id
+WHERE Product.name LIKE '%' || ? || '%'
+AND ProductVariant.size = ? COLLATE NOCASE;
+
+-- Search variants by product name, color, and size
+searchVariantsByNameColorSize:
+SELECT ProductVariant.*, Product.name AS product_name, Product.base_price
+FROM ProductVariant
+INNER JOIN Product ON ProductVariant.product_id = Product.id
+WHERE Product.name LIKE '%' || ? || '%'
+AND ProductVariant.color = ? COLLATE NOCASE
+AND ProductVariant.size = ? COLLATE NOCASE;
+
+-- Update variant stock
+updateVariantStock:
+UPDATE ProductVariant
+SET stock_quantity = ?
+WHERE id = ?;
+
+-- Update a variant
+updateVariant:
+UPDATE ProductVariant
+SET color = ?, size = ?, stock_quantity = ?
+WHERE id = ?;
+
+-- Delete a variant
+deleteVariant:
+DELETE FROM ProductVariant
+WHERE id = ?;
+
+-- Check if variant is in stock
+variantInStock:
+SELECT stock_quantity > 0 FROM ProductVariant
+WHERE id = ?;
+
+-- Delete all variants
+deleteAllVariants:
+DELETE FROM ProductVariant;
